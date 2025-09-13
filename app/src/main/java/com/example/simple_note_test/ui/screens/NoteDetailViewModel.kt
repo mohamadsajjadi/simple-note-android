@@ -2,6 +2,8 @@ package com.example.simple_note_test.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.simple_note_test.data.models.NoteResponse
+import com.example.simple_note_test.data.models.NoteUpdateRequest
 import com.example.simple_note_test.data.repos.NotesRepository
 import com.example.simple_note_test.util.NetworkResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,14 +17,46 @@ class NoteDetailViewModel @Inject constructor(private val notesRepository: Notes
     private val _noteState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Loading)
     val noteState: StateFlow<NetworkResult<Unit>> = _noteState
 
+    private val _note = MutableStateFlow<NoteResponse?>(null)
+    val note: StateFlow<NoteResponse?> = _note
+    private val _editState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Loading)
+    val editState: StateFlow<NetworkResult<Unit>> = _editState
+
     fun loadNote(id: String) {
         viewModelScope.launch {
-            _noteState.value = NetworkResult.Loading
+            // Do NOT set _editState here!
             try {
-                notesRepository.getNote(id)
-                _noteState.value = NetworkResult.Success(Unit)
+                val response = notesRepository.getNote(id)
+                _note.value = response
             } catch (e: Exception) {
-                _noteState.value = NetworkResult.Error(e.message ?: "Unknown error")
+                _editState.value = NetworkResult.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
+
+    fun updateNote(id: String, title: String, description: String) {
+        viewModelScope.launch {
+            _editState.value = NetworkResult.Loading
+            try {
+                notesRepository.updateNote(id, NoteUpdateRequest(title, description))
+                // Reload note after update
+                loadNote(id)
+                _editState.value = NetworkResult.Success(Unit)
+            } catch (e: Exception) {
+                _editState.value = NetworkResult.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
+
+    fun deleteNote(id: String, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            _editState.value = NetworkResult.Loading
+            try {
+                notesRepository.deleteNote(id)
+                _editState.value = NetworkResult.Success(Unit)
+                onSuccess()
+            } catch (e: Exception) {
+                _editState.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }
     }
