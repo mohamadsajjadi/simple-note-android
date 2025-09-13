@@ -15,11 +15,11 @@ class NoteDetailViewModel @Inject constructor(private val notesRepository: Notes
     private val _noteState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Loading)
     val noteState: StateFlow<NetworkResult<Unit>> = _noteState
 
-    fun loadNote(token: String, id: String) {
+    fun loadNote(id: String) {
         viewModelScope.launch {
             _noteState.value = NetworkResult.Loading
             try {
-                notesRepository.getNote(token, id)
+                notesRepository.getNote(id)
                 _noteState.value = NetworkResult.Success(Unit)
             } catch (e: Exception) {
                 _noteState.value = NetworkResult.Error(e.message ?: "Unknown error")
@@ -27,4 +27,3 @@ class NoteDetailViewModel @Inject constructor(private val notesRepository: Notes
         }
     }
 }
-

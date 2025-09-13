@@ -20,5 +20,5 @@ interface AuthApi {
     suspend fun refreshToken(@Body request: RefreshTokenRequest): AuthResponse
 
     @GET("api/auth/userinfo/")
-    suspend fun getProfile(@Header("Authorization") token: String): UserProfileResponse
+    suspend fun getProfile(): UserProfileResponse
 }

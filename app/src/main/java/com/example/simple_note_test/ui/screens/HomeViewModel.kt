@@ -23,17 +23,17 @@ class HomeViewModel @Inject constructor(
     init {
         val token = tokenStorage.getAccessToken()
         if (!token.isNullOrEmpty()) {
-            loadNotes(token)
+            loadNotes()
         } else {
             _notesState.value = NetworkResult.Error("No access token found. Please login again.")
         }
     }
 
-    private fun loadNotes(token: String) {
+    private fun loadNotes() {
         viewModelScope.launch {
             _notesState.value = NetworkResult.Loading
             try {
-                val response = notesRepository.getNotes(token)
+                val response = notesRepository.getNotes()
                 _notesState.value = NetworkResult.Success(response.results)
             } catch (e: Exception) {
                 _notesState.value = NetworkResult.Error(e.message ?: "Unknown error")

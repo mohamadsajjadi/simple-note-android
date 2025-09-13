@@ -5,6 +5,5 @@ import com.example.simple_note_test.data.remote.AuthApi
 import javax.inject.Inject
 
 class UserRepository @Inject constructor(private val api: AuthApi) {
-    suspend fun getProfile(token: String): UserProfileResponse = api.getProfile(token)
+    suspend fun getProfile(): UserProfileResponse = api.getProfile()
 }
-

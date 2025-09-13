@@ -9,5 +9,5 @@ class AuthRepository @Inject constructor(private val api: AuthApi) {
     suspend fun register(request: RegisterRequest) = api.register(request)
     suspend fun changePassword(request: ChangePasswordRequest) = api.changePassword(request)
     suspend fun refreshToken(request: RefreshTokenRequest) = api.refreshToken(request)
-    suspend fun getProfile(token: String) = api.getProfile(token)
+    suspend fun getProfile() = api.getProfile()
 }
