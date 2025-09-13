@@ -13,7 +13,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ChangePasswordViewModel @Inject constructor(private val authRepository: AuthRepository) : ViewModel() {
-    private val _changeState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Loading)
+    private val _changeState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Idle)
     val changeState: StateFlow<NetworkResult<Unit>> = _changeState
 
     fun changePassword(oldPassword: String, newPassword: String) {
@@ -28,4 +28,3 @@ class ChangePasswordViewModel @Inject constructor(private val authRepository: Au
         }
     }
 }
-

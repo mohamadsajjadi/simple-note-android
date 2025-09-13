@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +42,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(navController: NavController) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val coroutineScope = rememberCoroutineScope()
+    val profile by viewModel.profile.collectAsState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -113,7 +115,7 @@ fun SettingsScreen(navController: NavController) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Taha Hamifar",
+                        text = profile?.username ?: "Loading...",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -125,7 +127,7 @@ fun SettingsScreen(navController: NavController) {
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "hamifar.taha@gmail.com",
+                            text = profile?.email ?: "Loading...",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.Gray
                         )
@@ -147,7 +149,7 @@ fun SettingsScreen(navController: NavController) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { /* TODO: Change password navigation */ }
+                    .clickable { navController.navigate(ScreenRoutes.ChangePassword.route) }
                     .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
