@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.simple_note_test.R
 import com.example.simple_note_test.ui.components.OutlinedButton
 import com.example.simple_note_test.ui.theme.Primary
 import com.example.simple_note_test.ui.theme.White
@@ -36,23 +37,14 @@ fun OnboardingScreen(onGetStarted: () -> Unit) {
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Spacer(modifier = Modifier.height(48.dp))
-            // Illustration placeholder - replace with your own asset
-            Box(
+            // Illustration
+            Image(
+                painter = painterResource(id = R.drawable.onboarding_illustration),
+                contentDescription = "Onboarding Illustration",
                 modifier = Modifier
                     .height(240.dp)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                // TODO: Replace this Box with your actual onboarding illustration asset
-                Box(
-                    modifier = Modifier
-                        .size(180.dp)
-                        .background(Color.White.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Placeholder for illustration
-                }
-            }
+                    .fillMaxWidth()
+            )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = "Jot Down anything you want to achieve, today or in the future",
@@ -66,17 +58,11 @@ fun OnboardingScreen(onGetStarted: () -> Unit) {
             OutlinedButton(
                 text = "Let's Get Started",
                 onClick = onGetStarted,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                trailingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.ArrowForward,
-                        contentDescription = "Arrow",
-                        tint = White
-                    )
-                }
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                onDark = true, // چون پس‌زمینه Primary است
+                trailingIcon = { Icon(Icons.Filled.ArrowForward, contentDescription = null) }
             )
+
             Spacer(modifier = Modifier.height(48.dp))
         }
     }
