@@ -20,12 +20,13 @@ fun NoteCard(
     preview: String,
     lastEdited: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    backgroundColor: Color = Color.White
 ) {
     Surface(
         shape = NotesShapes.small,
         tonalElevation = 1.dp,
-        color = Color.White,
+        color = backgroundColor,
         modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
@@ -55,4 +56,3 @@ fun NoteCard(
         }
     }
 }
-

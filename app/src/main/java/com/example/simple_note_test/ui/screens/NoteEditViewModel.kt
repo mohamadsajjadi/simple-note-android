@@ -14,8 +14,23 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NoteEditViewModel @Inject constructor(private val notesRepository: NotesRepository) : ViewModel() {
-    private val _editState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Loading)
+    private val _editState = MutableStateFlow<NetworkResult<Unit>>(NetworkResult.Idle)
     val editState: StateFlow<NetworkResult<Unit>> = _editState
+
+    private val _noteState = MutableStateFlow<NetworkResult<com.example.simple_note_test.data.models.NoteResponse>>(NetworkResult.Idle)
+    val noteState: StateFlow<NetworkResult<com.example.simple_note_test.data.models.NoteResponse>> = _noteState
+
+    fun loadNote(id: String) {
+        viewModelScope.launch {
+            _noteState.value = NetworkResult.Loading
+            try {
+                val note = notesRepository.getNote(id)
+                _noteState.value = NetworkResult.Success(note)
+            } catch (e: Exception) {
+                _noteState.value = NetworkResult.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
 
     fun createNote(title: String, description: String) {
         viewModelScope.launch {
@@ -28,6 +43,7 @@ class NoteEditViewModel @Inject constructor(private val notesRepository: NotesRe
             }
         }
     }
+
     fun updateNote(id: String, title: String, description: String) {
         viewModelScope.launch {
             _editState.value = NetworkResult.Loading

@@ -37,6 +37,18 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel = hiltView
     val notesState by viewModel.notesState.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
 
+    // Pastel/yellowish color palette for note cards
+    val noteColors = listOf(
+        Color(0xFFFFF9C4), // Light Yellow
+        Color(0xFFFFF8E1), // Cream
+        Color(0xFFFFFDE7), // Very Light Yellow
+        Color(0xFFFFF3E0), // Light Orange
+        Color(0xFFE1F5FE), // Light Blue
+        Color(0xFFE8F5E9), // Light Green
+        Color(0xFFF3E5F5), // Light Purple
+        Color(0xFFFFEBEE)  // Light Pink
+    )
+
     // Redirect to Login if no access token
     LaunchedEffect(notesState) {
         if (notesState is NetworkResult.Error && (notesState as NetworkResult.Error).message.contains("No access token found")) {
@@ -124,15 +136,18 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel = hiltView
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             contentPadding = PaddingValues(16.dp)
                         ) {
-                            items(notes) { note ->
+                            items(notes.size) { index ->
+                                val note = notes[index]
+                                val color = noteColors[index % noteColors.size]
                                 NoteCard(
                                     title = note.title,
                                     preview = note.description,
                                     lastEdited = note.updated_at,
-                                    onClick = { navController.navigate(ScreenRoutes.NoteDetail.createRoute(note.id)) },
+                                    onClick = { navController.navigate(ScreenRoutes.NoteEdit.createRoute(note.id)) },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .wrapContentHeight()
+                                        .wrapContentHeight(),
+                                    backgroundColor = color
                                 )
                             }
                         }

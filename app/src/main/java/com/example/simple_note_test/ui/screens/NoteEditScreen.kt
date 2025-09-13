@@ -24,18 +24,67 @@ fun NoteEditScreen(navController: NavController, id: String?) {
     val viewModel: NoteEditViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+
     val editState by viewModel.editState.collectAsState()
+    val noteState by viewModel.noteState.collectAsState()
     val now = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()) }
     var showError by remember { mutableStateOf<String?>(null) }
+    val isEditingExistingNote = id != null
+
+    // Load existing note if we're editing
+    LaunchedEffect(id) {
+        if (id != null) {
+            viewModel.loadNote(id)
+        }
+    }
+
+    // Handle note loading
+    LaunchedEffect(noteState) {
+        when (val state = noteState) {
+            is com.example.simple_note_test.util.NetworkResult.Success -> {
+                val note = state.data
+                title = note.title
+                description = note.description
+                isLoading = false
+            }
+            is com.example.simple_note_test.util.NetworkResult.Loading -> {
+                isLoading = true
+            }
+            is com.example.simple_note_test.util.NetworkResult.Error -> {
+                showError = state.message
+                isLoading = false
+            }
+            else -> { isLoading = false }
+        }
+    }
 
     // Handle save success
     LaunchedEffect(editState) {
-        if (editState is com.example.simple_note_test.util.NetworkResult.Success) {
-            navController.navigate(com.example.simple_note_test.ui.screens.ScreenRoutes.Home.route) {
-                popUpTo(com.example.simple_note_test.ui.screens.ScreenRoutes.Home.route) { inclusive = true }
+        when (val state = editState) {
+            is com.example.simple_note_test.util.NetworkResult.Success -> {
+                navController.navigate(ScreenRoutes.Home.route) {
+                    popUpTo(ScreenRoutes.Home.route) { inclusive = true }
+                }
             }
-        } else if (editState is com.example.simple_note_test.util.NetworkResult.Error) {
-            showError = (editState as com.example.simple_note_test.util.NetworkResult.Error).message
+            is com.example.simple_note_test.util.NetworkResult.Error -> {
+                showError = state.message
+            }
+            else -> {}
+        }
+    }
+
+    // Function to save note
+    fun saveNote() {
+        if (title.isNotBlank() || description.isNotBlank()) {
+            if (isEditingExistingNote) {
+                viewModel.updateNote(id!!, title, description)
+            } else {
+                viewModel.createNote(title, description)
+            }
+        } else {
+            // If both are empty, just navigate back without saving
+            navController.popBackStack()
         }
     }
 
@@ -44,18 +93,18 @@ fun NoteEditScreen(navController: NavController, id: String?) {
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (title.isBlank() || description.isBlank()) {
-                           navController.popBackStack()
-                        } else {
-                            viewModel.createNote(title, description)
-                        }
-                    }) {
+                    IconButton(onClick = { saveNote() }) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    // Optionally add a save button here
+                    // Show loading indicator when saving
+                    if (editState is com.example.simple_note_test.util.NetworkResult.Loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
                 }
             )
         },
@@ -67,84 +116,91 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Last edited on $now",
+                    text = if (isEditingExistingNote) "Editing note" else "Last edited on $now",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                // No delete button for new notes
             }
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White)
-                .padding(padding)
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Spacer(modifier = Modifier.height(32.dp))
-            BasicTextField(
-                value = title,
-                onValueChange = { title = it },
-                textStyle = TextStyle(
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                ),
+        // Show loading indicator while loading existing note
+        if (isLoading) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                decorationBox = { innerTextField ->
-                    if (title.isEmpty()) {
-                        Text(
-                            text = "Title",
-                            style = TextStyle(
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.LightGray
-                            )
-                        )
-                    }
-                    innerTextField()
-                }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            BasicTextField(
-                value = description,
-                onValueChange = { description = it },
-                textStyle = TextStyle(
-                    fontSize = 18.sp,
-                    color = Color.Black
-                ),
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                decorationBox = { innerTextField ->
-                    if (description.isEmpty()) {
-                        Text(
-                            text = "Feel Free to Write Here…",
-                            style = TextStyle(
-                                fontSize = 18.sp,
-                                color = Color.LightGray
+                    .fillMaxSize()
+                    .background(Color.White)
+                    .padding(padding)
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Spacer(modifier = Modifier.height(32.dp))
+                BasicTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    textStyle = TextStyle(
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    decorationBox = { innerTextField ->
+                        if (title.isEmpty()) {
+                            Text(
+                                text = "Title",
+                                style = TextStyle(
+                                    fontSize = 28.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.LightGray
+                                )
                             )
-                        )
+                        }
+                        innerTextField()
                     }
-                    innerTextField()
-                }
-            )
-//            if (editState is com.example.simple_note_test.util.NetworkResult.Loading) {
-//                Spacer(modifier = Modifier.height(16.dp))
-//                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-//            }
-            if (showError != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = showError!!,
-                    color = Color.Red,
-                    style = MaterialTheme.typography.bodySmall
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                BasicTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    textStyle = TextStyle(
+                        fontSize = 18.sp,
+                        color = Color.Black
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    decorationBox = { innerTextField ->
+                        if (description.isEmpty()) {
+                            Text(
+                                text = "Feel Free to Write Here…",
+                                style = TextStyle(
+                                    fontSize = 18.sp,
+                                    color = Color.LightGray
+                                )
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+                if (showError != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = showError!!,
+                        color = Color.Red,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
     }
