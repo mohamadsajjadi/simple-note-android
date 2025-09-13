@@ -13,11 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import com.example.simple_note_test.ui.theme.Primary
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.navigation.NavController
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,11 +104,7 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                     }
                 },
                 actions = {
-                    if (isEditingExistingNote) {
-                        IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
-                        }
-                    }
+                    // Delete icon removed from top app bar
                     if (editState is com.example.simple_note_test.util.NetworkResult.Loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
@@ -132,42 +130,16 @@ fun NoteEditScreen(navController: NavController, id: String?) {
             }
         }
     ) { padding ->
-        if (showDeleteDialog && isEditingExistingNote) {
-            AlertDialog(
-                onDismissRequest = { showDeleteDialog = false },
-                title = { Text("Delete Note") },
-                text = { Text("Are you sure you want to delete this note?") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showDeleteDialog = false
-                        viewModel.deleteNote(id!!)
-                    }) {
-                        Text("Delete", color = Color.Red)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteDialog = false }) {
-                        Text("Cancel")
-                    }
-                }
-            )
-        }
-        // Show loading indicator while loading existing note
-        if (isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .padding(padding)
+        ) {
+            // Main content
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.White)
-                    .padding(padding)
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.Start
             ) {
@@ -229,6 +201,50 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+            }
+            // Floating delete button at bottom right
+            if (isEditingExistingNote) {
+                FloatingActionButton(
+                    onClick = { showDeleteDialog = true },
+                    containerColor = Primary,
+                    contentColor = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp)
+                ) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                }
+            }
+            // Show loading indicator while loading existing note
+            if (isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            // Delete confirmation dialog
+            if (showDeleteDialog && isEditingExistingNote) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteDialog = false },
+                    title = { Text("Delete Note") },
+                    text = { Text("Are you sure you want to delete this note?") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showDeleteDialog = false
+                            viewModel.deleteNote(id!!)
+                        }) {
+                            Text("Delete", color = Color.Red)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteDialog = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
             }
         }
     }
