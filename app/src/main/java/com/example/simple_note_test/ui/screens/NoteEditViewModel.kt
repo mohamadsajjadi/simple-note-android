@@ -55,4 +55,20 @@ class NoteEditViewModel @Inject constructor(private val notesRepository: NotesRe
             }
         }
     }
+
+    fun deleteNote(id: String) {
+        viewModelScope.launch {
+            _editState.value = NetworkResult.Loading
+            try {
+                val response = notesRepository.deleteNote(id)
+                if (response.isSuccessful) {
+                    _editState.value = NetworkResult.Success(Unit)
+                } else {
+                    _editState.value = NetworkResult.Error("Failed to delete note. Server returned ${response.code()}")
+                }
+            } catch (e: Exception) {
+                _editState.value = NetworkResult.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
 }

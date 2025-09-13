@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,8 @@ fun NoteEditScreen(navController: NavController, id: String?) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var lastEditedTime by remember { mutableStateOf<String?>(null) }
 
     val editState by viewModel.editState.collectAsState()
     val noteState by viewModel.noteState.collectAsState()
@@ -46,6 +49,7 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                 val note = state.data
                 title = note.title
                 description = note.description
+                lastEditedTime = note.updated_at
                 isLoading = false
             }
             is com.example.simple_note_test.util.NetworkResult.Loading -> {
@@ -59,12 +63,12 @@ fun NoteEditScreen(navController: NavController, id: String?) {
         }
     }
 
-    // Handle save success
+    // Handle save/delete success
     LaunchedEffect(editState) {
         when (val state = editState) {
             is com.example.simple_note_test.util.NetworkResult.Success -> {
                 navController.navigate(ScreenRoutes.Home.route) {
-                    popUpTo(ScreenRoutes.Home.route) { inclusive = true }
+                    popUpTo(0) { inclusive = true }
                 }
             }
             is com.example.simple_note_test.util.NetworkResult.Error -> {
@@ -78,7 +82,7 @@ fun NoteEditScreen(navController: NavController, id: String?) {
     fun saveNote() {
         if (title.isNotBlank() || description.isNotBlank()) {
             if (isEditingExistingNote) {
-                viewModel.updateNote(id!!, title, description)
+                viewModel.updateNote(id, title, description)
             } else {
                 viewModel.createNote(title, description)
             }
@@ -94,11 +98,15 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = { saveNote() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    // Show loading indicator when saving
+                    if (isEditingExistingNote) {
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                        }
+                    }
                     if (editState is com.example.simple_note_test.util.NetworkResult.Loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
@@ -116,7 +124,7 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (isEditingExistingNote) "Editing note" else "Last edited on $now",
+                    text = lastEditedTime?.let { "Last updated: $it" } ?: "",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
@@ -124,6 +132,26 @@ fun NoteEditScreen(navController: NavController, id: String?) {
             }
         }
     ) { padding ->
+        if (showDeleteDialog && isEditingExistingNote) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                title = { Text("Delete Note") },
+                text = { Text("Are you sure you want to delete this note?") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showDeleteDialog = false
+                        viewModel.deleteNote(id!!)
+                    }) {
+                        Text("Delete", color = Color.Red)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
         // Show loading indicator while loading existing note
         if (isLoading) {
             Box(

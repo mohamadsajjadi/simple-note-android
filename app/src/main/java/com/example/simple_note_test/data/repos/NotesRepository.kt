@@ -9,5 +9,5 @@ class NotesRepository @Inject constructor(private val api: NotesApi) {
     suspend fun getNote(id: String) = api.getNote(id)
     suspend fun createNote(request: NoteCreateRequest) = api.createNote(request)
     suspend fun updateNote(id: String, request: NoteUpdateRequest) = api.updateNote(id, request)
-    suspend fun deleteNote(id: String) = api.deleteNote(id)
+    suspend fun deleteNote(id: String): retrofit2.Response<Unit> = api.deleteNote(id)
 }

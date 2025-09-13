@@ -1,6 +1,7 @@
 package com.example.simple_note_test.data.remote
 
 import com.example.simple_note_test.data.models.*
+import retrofit2.Response
 import retrofit2.http.*
 
 interface NotesApi {
@@ -17,5 +18,5 @@ interface NotesApi {
     suspend fun updateNote(@Path("id") id: String, @Body request: NoteUpdateRequest): NoteResponse
 
     @DELETE("api/notes/{id}/")
-    suspend fun deleteNote(@Path("id") id: String)
+    suspend fun deleteNote(@Path("id") id: String): Response<Unit>
 }
