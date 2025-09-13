@@ -6,8 +6,8 @@ import com.squareup.moshi.JsonClass
 data class NoteResponse(
     val id: String,
     val title: String,
-    val content: String,
-    val last_edited: String
+    val description: String,
+    val updated_at: String
 )
 @JsonClass(generateAdapter = true)
 data class NotesListResponse(val results: List<NoteResponse>)

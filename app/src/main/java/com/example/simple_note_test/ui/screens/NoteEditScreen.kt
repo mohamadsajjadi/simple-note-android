@@ -31,7 +31,9 @@ fun NoteEditScreen(navController: NavController, id: String?) {
     // Handle save success
     LaunchedEffect(editState) {
         if (editState is com.example.simple_note_test.util.NetworkResult.Success) {
-            navController.popBackStack()
+            navController.navigate(com.example.simple_note_test.ui.screens.ScreenRoutes.Home.route) {
+                popUpTo(com.example.simple_note_test.ui.screens.ScreenRoutes.Home.route) { inclusive = true }
+            }
         } else if (editState is com.example.simple_note_test.util.NetworkResult.Error) {
             showError = (editState as com.example.simple_note_test.util.NetworkResult.Error).message
         }

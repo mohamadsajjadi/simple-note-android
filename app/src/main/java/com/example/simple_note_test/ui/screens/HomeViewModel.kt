@@ -29,7 +29,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun loadNotes() {
+    fun loadNotes() {
         viewModelScope.launch {
             _notesState.value = NetworkResult.Loading
             try {
