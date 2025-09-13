@@ -40,8 +40,8 @@ class RegisterViewModel @Inject constructor(
         viewModelScope.launch {
             _registerState.value = NetworkResult.Loading
             try {
-                val response = authRepository.register(request)
-                tokenStorage.saveTokens(response.access, response.refresh)
+                // Register user (returns RegisterResponse, not tokens)
+                authRepository.register(request)
                 _registerState.value = NetworkResult.Success(true)
             } catch (e: Exception) {
                 _registerState.value = NetworkResult.Error(e.message ?: "Unknown error")

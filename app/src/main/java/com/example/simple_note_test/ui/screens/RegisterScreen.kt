@@ -43,8 +43,7 @@ fun RegisterScreen(navController: NavController, viewModel: RegisterViewModel = 
     // Handle navigation on success
     LaunchedEffect(registerState) {
         if (registerState is NetworkResult.Success) {
-            // TODO: Replace "home" with your actual home/main route
-            navController.navigate("home") {
+            navController.navigate("auth/login") {
                 popUpTo(0) { inclusive = true }
             }
         } else if (registerState is NetworkResult.Error) {

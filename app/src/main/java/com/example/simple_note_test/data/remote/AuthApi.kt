@@ -11,7 +11,7 @@ interface AuthApi {
     suspend fun login(@Body request: LoginRequest): AuthResponse
 
     @POST("api/auth/register/")
-    suspend fun register(@Body request: RegisterRequest): AuthResponse
+    suspend fun register(@Body request: RegisterRequest): RegisterResponse
 
     @POST("api/auth/change-password/")
     suspend fun changePassword(@Body request: ChangePasswordRequest): BaseResponse
