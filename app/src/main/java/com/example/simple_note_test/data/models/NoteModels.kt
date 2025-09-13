@@ -12,7 +12,6 @@ data class NoteResponse(
 @JsonClass(generateAdapter = true)
 data class NotesListResponse(val results: List<NoteResponse>)
 @JsonClass(generateAdapter = true)
-data class NoteCreateRequest(val title: String, val content: String)
+data class NoteCreateRequest(val title: String, val description: String)
 @JsonClass(generateAdapter = true)
-data class NoteUpdateRequest(val title: String, val content: String)
-
+data class NoteUpdateRequest(val title: String, val description: String)
