@@ -25,20 +25,16 @@ class LoginViewModel @Inject constructor(
     private val _loginState = MutableStateFlow<NetworkResult<Boolean>>(NetworkResult.Idle)
     val loginState: StateFlow<NetworkResult<Boolean>> = _loginState
 
-    fun login(email: String, password: String) {
+    fun login(username: String, password: String) {
         // Input validation
-        if (email.isBlank() || password.isBlank()) {
-            _loginState.value = NetworkResult.Error("Email and password must not be empty")
-            return
-        }
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            _loginState.value = NetworkResult.Error("Invalid email address")
+        if (username.isBlank() || password.isBlank()) {
+            _loginState.value = NetworkResult.Error("Username and password must not be empty")
             return
         }
         viewModelScope.launch {
             _loginState.value = NetworkResult.Loading
             try {
-                val response = authRepository.login(LoginRequest(email, password))
+                val response = authRepository.login(LoginRequest(username, password))
                 tokenStorage.saveTokens(response.access, response.refresh)
                 _loginState.value = NetworkResult.Success(true)
             } catch (e: Exception) {

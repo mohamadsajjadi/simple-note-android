@@ -31,7 +31,7 @@ import com.example.simple_note_test.util.NetworkResult
 
 @Composable
 fun LoginScreen(navController: NavController, viewModel: LoginViewModel = hiltViewModel()) {
-    var email by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val loginState by viewModel.loginState.collectAsState()
     var showError by remember { mutableStateOf<String?>(null) }
@@ -84,7 +84,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = hiltVi
             )
             Spacer(modifier = Modifier.height(32.dp))
             Text(
-                text = "Email Address",
+                text = "Username",
                 style = MaterialTheme.typography.bodyLarge.copy(
                     color = Color(0xFF180E25),
                     fontWeight = FontWeight.Medium
@@ -93,9 +93,9 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = hiltVi
             )
             Spacer(modifier = Modifier.height(8.dp))
             NotesTextField(
-                value = email,
-                onValueChange = { email = it },
-                placeholder = "Example: johndoe@gmail.com",
+                value = username,
+                onValueChange = { username = it },
+                placeholder = "Example: johndoe",
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(20.dp))
@@ -118,7 +118,7 @@ fun LoginScreen(navController: NavController, viewModel: LoginViewModel = hiltVi
             Spacer(modifier = Modifier.height(32.dp))
             OutlinedButton(
                 text = if (loginState is NetworkResult.Loading) "Logging in..." else "Login",
-                onClick = { viewModel.login(email, password) },
+                onClick = { viewModel.login(username, password) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
