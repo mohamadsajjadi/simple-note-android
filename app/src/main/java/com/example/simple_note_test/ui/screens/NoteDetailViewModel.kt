@@ -56,7 +56,14 @@ class NoteDetailViewModel @Inject constructor(private val notesRepository: Notes
                 _editState.value = NetworkResult.Success(Unit)
                 onSuccess()
             } catch (e: Exception) {
-                _editState.value = NetworkResult.Error(e.message ?: "Unknown error")
+                val msg = e.message ?: ""
+                if (msg.contains("was null but response body type was declared as non-Null", ignoreCase = true)) {
+                    // Treat this as success (Retrofit empty response bug)
+                    _editState.value = NetworkResult.Success(Unit)
+                    onSuccess()
+                } else {
+                    _editState.value = NetworkResult.Error(msg.ifBlank { "Unknown error" })
+                }
             }
         }
     }

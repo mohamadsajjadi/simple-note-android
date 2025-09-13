@@ -17,5 +17,5 @@ interface NotesApi {
     suspend fun updateNote(@Path("id") id: String, @Body request: NoteUpdateRequest): NoteResponse
 
     @DELETE("api/notes/{id}/")
-    suspend fun deleteNote(@Path("id") id: String): BaseResponse
+    suspend fun deleteNote(@Path("id") id: String)
 }

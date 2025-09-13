@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,6 +31,7 @@ fun NoteDetailScreen(navController: NavController, id: String) {
     var description by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf<String?>(null) }
     var initialized by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     // Load note on entry
     LaunchedEffect(id) {
@@ -50,8 +52,10 @@ fun NoteDetailScreen(navController: NavController, id: String) {
     // Handle save/delete success
     LaunchedEffect(editState) {
         if (editState is com.example.simple_note_test.util.NetworkResult.Success && initialized) {
+            showError = null // Clear error state on success
             navController.popBackStack(ScreenRoutes.Home.route, false)
         } else if (editState is com.example.simple_note_test.util.NetworkResult.Error) {
+            // Only show error if not navigating away
             showError = (editState as com.example.simple_note_test.util.NetworkResult.Error).message
         }
     }
@@ -72,11 +76,7 @@ fun NoteDetailScreen(navController: NavController, id: String) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        viewModel.deleteNote(id) {
-                            navController.popBackStack(ScreenRoutes.Home.route, false)
-                        }
-                    }) {
+                    IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = "Delete")
                     }
                 }
@@ -166,6 +166,46 @@ fun NoteDetailScreen(navController: NavController, id: String) {
                     color = Color.Red,
                     style = MaterialTheme.typography.bodySmall
                 )
+            }
+        }
+        if (showDeleteDialog) {
+            ModalBottomSheet(
+                onDismissRequest = { showDeleteDialog = false },
+                containerColor = Color.White
+            ) {
+                Box(Modifier.fillMaxWidth()) {
+                    IconButton(
+                        onClick = { showDeleteDialog = false },
+                        modifier = Modifier.align(Alignment.TopEnd)
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close")
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Want to Delete this Note?",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(
+                    onClick = {
+                        showDeleteDialog = false
+                        showError = null // Clear error state before delete
+                        viewModel.deleteNote(id) {
+                            showError = null // Clear error state after delete
+                            navController.popBackStack(ScreenRoutes.Home.route, false)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color.Red),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Text("Delete Note", color = Color.Red)
+                }
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
