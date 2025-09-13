@@ -66,11 +66,8 @@ fun NoteDetailScreen(navController: NavController, id: String) {
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = {
-                        if (title.isBlank() || description.isBlank()) {
-                            showError = "Title and description must not be blank."
-                        } else {
-                            viewModel.updateNote(id, title, description)
-                        }
+                        // Allow navigation back to Home even if fields are blank, without showing error
+                        navController.popBackStack(ScreenRoutes.Home.route, false)
                     }) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
                     }

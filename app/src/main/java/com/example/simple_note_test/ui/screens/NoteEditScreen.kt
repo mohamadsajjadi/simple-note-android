@@ -46,7 +46,7 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                 navigationIcon = {
                     IconButton(onClick = {
                         if (title.isBlank() || description.isBlank()) {
-                            showError = "Title and description must not be blank."
+                           navController.popBackStack()
                         } else {
                             viewModel.createNote(title, description)
                         }
@@ -134,10 +134,10 @@ fun NoteEditScreen(navController: NavController, id: String?) {
                     innerTextField()
                 }
             )
-            if (editState is com.example.simple_note_test.util.NetworkResult.Loading) {
-                Spacer(modifier = Modifier.height(16.dp))
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
+//            if (editState is com.example.simple_note_test.util.NetworkResult.Loading) {
+//                Spacer(modifier = Modifier.height(16.dp))
+//                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+//            }
             if (showError != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
